@@ -1,64 +1,83 @@
 package com.example.newapp;
 
+
 import android.os.Bundle;
-
-import androidx.fragment.app.Fragment;
-
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.TextView;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
-/**
- * A simple {@link Fragment} subclass.
- * Use the {@link HomeFragment#newInstance} factory method to
- * create an instance of this fragment.
- */
+
+import com.example.newapp.model.Product;
+import com.example.newapp.viewModel.ProductViewModel;
+
+import java.util.List;
+
 public class HomeFragment extends Fragment {
+    private ProductViewModel productViewModel;
+    private RecyclerView recyclerView;
+    private ProductAdapter adapter;
+    private TextView emptyView, totalProducts, lowStockCount;
 
-    // TODO: Rename parameter arguments, choose names that match
-    // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
-    private static final String ARG_PARAM1 = "param1";
-    private static final String ARG_PARAM2 = "param2";
-
-    // TODO: Rename and change types of parameters
-    private String mParam1;
-    private String mParam2;
-
-    public HomeFragment() {
-        // Required empty public constructor
-    }
-
-    /**
-     * Use this factory method to create a new instance of
-     * this fragment using the provided parameters.
-     *
-     * @param param1 Parameter 1.
-     * @param param2 Parameter 2.
-     * @return A new instance of fragment HomeFragment.
-     */
-    // TODO: Rename and change types and number of parameters
-    public static HomeFragment newInstance(String param1, String param2) {
-        HomeFragment fragment = new HomeFragment();
-        Bundle args = new Bundle();
-        args.putString(ARG_PARAM1, param1);
-        args.putString(ARG_PARAM2, param2);
-        fragment.setArguments(args);
-        return fragment;
-    }
-
+    @Nullable
     @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        if (getArguments() != null) {
-            mParam1 = getArguments().getString(ARG_PARAM1);
-            mParam2 = getArguments().getString(ARG_PARAM2);
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+        View view = inflater.inflate(R.layout.fragment_home, container, false);
+
+        initializeViews(view);
+        setupRecyclerView();
+        setupViewModel();
+
+        return view;
+    }
+
+    private void initializeViews(View view) {
+        recyclerView = view.findViewById(R.id.recyclerView);
+        emptyView = view.findViewById(R.id.emptyView);
+        totalProducts = view.findViewById(R.id.totalProducts);
+        lowStockCount = view.findViewById(R.id.lowStockCount);
+    }
+
+    private void setupRecyclerView() {
+        adapter = new ProductAdapter();
+        recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+        recyclerView.setAdapter(adapter);
+    }
+
+    private void setupViewModel() {
+        productViewModel = new ViewModelProvider(this,
+                new ProductViewModel.Factory(requireActivity().getApplication()))
+                .get(ProductViewModel.class);
+
+        productViewModel.getAllProducts().observe(getViewLifecycleOwner(), products -> {
+            adapter.setProducts(products);
+            updateStatistics(products);
+            toggleEmptyView(products.isEmpty());
+        });
+    }
+
+    private void updateStatistics(List<Product> products) {
+        totalProducts.setText(String.valueOf(products.size()));
+
+        long lowStockItems = products.stream()
+                .filter(product -> product.getQuantity() < 10)
+                .count();
+        lowStockCount.setText(String.valueOf(lowStockItems));
+    }
+
+    private void toggleEmptyView(boolean isEmpty) {
+        if (isEmpty) {
+            recyclerView.setVisibility(View.GONE);
+            emptyView.setVisibility(View.VISIBLE);
+        } else {
+            recyclerView.setVisibility(View.VISIBLE);
+            emptyView.setVisibility(View.GONE);
         }
-    }
-
-    @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container,
-                             Bundle savedInstanceState) {
-        // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_home, container, false);
     }
 }

@@ -6,7 +6,6 @@
     android:id="@+id/drawer_layout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-
     tools:context=".MainActivity">
 
     <!-- Main Content Area -->
@@ -28,6 +27,19 @@
             android:id="@+id/fragment_container"
             android:layout_width="match_parent"
             android:layout_height="match_parent" />
+
+        <!-- Floating Action Button -->
+        <com.google.android.material.floatingactionbutton.FloatingActionButton
+            android:id="@+id/fab"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|end"
+            android:layout_margin="16dp"
+            android:src="@android:drawable/ic_input_add"
+            android:contentDescription="@string/add_product"
+            app:tint="@android:color/white"
+            android:backgroundTint="@color/primaryColor" />
+
     </LinearLayout>
 
     <!-- Drawer Navigation Menu -->
@@ -39,8 +51,5 @@
         android:fitsSystemWindows="true"
         app:menu="@menu/drawer_menu"
         app:headerLayout="@layout/drawer_header" />
-
-
-        <!-- Your toolbar & content here -->
 
 </androidx.drawerlayout.widget.DrawerLayout>
